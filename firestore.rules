@@ -22,13 +22,14 @@ service cloud.firestore {
     // --- Validation Blueprints ---
     function isValidSettings(data) {
       return data.keys().hasAll(['name', 'surname', 'bio', 'profileImage', 'email']) &&
-             data.keys().size() <= 15 && 
+             data.keys().size() <= 20 && 
              data.name is string && data.name.size() <= 100 &&
              data.surname is string && data.surname.size() <= 100 &&
              data.bio is string && data.bio.size() <= 5000 &&
              data.profileImage is string && data.profileImage.size() <= 1048576 &&
              data.email is string && data.email.size() <= 200 &&
              (!('role' in data) || (data.role is string && data.role.size() <= 500)) &&
+             (!('fiverr' in data) || (data.fiverr is string && data.fiverr.size() <= 300)) &&
              (!('points' in data) || (data.points is list)) &&
              (!('stats' in data) || (data.stats is map && 
                data.stats.keys().hasAll(['socialProjects', 'webApps', 'successRate']) &&

@@ -52,6 +52,7 @@ interface SiteSettings {
   businessEmail?: string;
   whatsapp?: string;
   linkedin?: string;
+  fiverr?: string;
   points?: string[];
   stats: {
     socialProjects: string;
@@ -460,7 +461,7 @@ function SettingsEditor({ settings }: { settings: SiteSettings }) {
 }
 
 function ProjectsManager({ projects, onEdit }: { projects: Project[], onEdit: (p: Project) => void }) {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'graphic' | 'digital' | 'cpa' | 'web' | 'app'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'graphic' | 'digital' | 'web' | 'app'>('all');
 
   const deleteProject = async (id: string) => { 
     if (confirm('Permanently remove this project from your portfolio?')) { 
@@ -477,15 +478,14 @@ function ProjectsManager({ projects, onEdit }: { projects: Project[], onEdit: (p
   const tabs = [
     { id: 'all', label: 'All', icon: Layout },
     { id: 'graphic', label: 'Graphic', icon: Palette },
-    { id: 'digital', label: 'Digital', icon: Share2 },
-    { id: 'cpa', label: 'CPA', icon: Zap },
+    { id: 'digital', label: 'Social Media', icon: Share2 },
     { id: 'web', label: 'Web', icon: Monitor },
     { id: 'app', label: 'App', icon: Smartphone },
   ] as const;
 
   return (
     <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="grid grid-cols-3 md:grid-cols-6 gap-3 md:gap-4 p-2 bg-neutral-950/30 rounded-[24px] border border-neutral-800/30">
+      <div className="grid grid-cols-3 md:grid-cols-5 gap-3 md:gap-4 p-2 bg-neutral-950/30 rounded-[24px] border border-neutral-800/30">
         {tabs.map(tab => {
           const Icon = tab.icon;
           return (
@@ -1139,6 +1139,13 @@ function ContactInfoEditor({ settings }: { settings: SiteSettings }) {
           value={data.linkedin || ''} 
           onChange={(v: string) => setData({...data, linkedin: v})} 
           placeholder="Username only (e.g. mehedi-hasan)"
+        />
+        <InputField 
+          label="Fiverr Profile" 
+          icon={Briefcase} 
+          value={data.fiverr || ''} 
+          onChange={(v: string) => setData({...data, fiverr: v})} 
+          placeholder="Username or full Fiverr URL"
         />
       </div>
 

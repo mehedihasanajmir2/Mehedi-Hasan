@@ -50,6 +50,18 @@ import {
 } from 'firebase/firestore';
 
 import { Logo } from './components/Logo';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
+import {
+  HeroSection,
+  ServicesTicker,
+  AboutSection,
+  ServicesSection,
+  SkillsSection,
+  ProcessSection,
+  PartnershipsSection,
+  ContactSection,
+  MediaImage,
+} from './components/PortfolioSections';
 
 // Lazy load admin components to speed up initial site load
 const AdminDashboard = lazy(() => import('./components/AdminComponents').then(module => ({ default: module.AdminDashboard })));
@@ -71,6 +83,7 @@ interface SiteSettings {
   businessEmail?: string;
   whatsapp?: string;
   linkedin?: string;
+  fiverr?: string;
   points?: string[];
   stats: {
     socialProjects: string;
@@ -187,51 +200,68 @@ function GalleryModal({ images, onClose, title }: { images: string[]; onClose: (
   const [active, setActive] = useState(0);
   
   return (
-    <div className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex flex-col p-4 md:p-12 overflow-hidden">
-      <div className="flex justify-between items-center mb-8">
-        <h3 className="text-2xl font-black text-white uppercase tracking-tighter">{title} Gallery</h3>
-        <button onClick={onClose} className="p-4 bg-neutral-900 text-white rounded-full hover:bg-neutral-800 transition-all">
-          <X className="w-6 h-6" />
+    <div className="fixed inset-0 z-[200] bg-[#07080d]/95 backdrop-blur-xl flex flex-col p-4 md:p-10 overflow-hidden">
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h3 className="font-display text-xl md:text-2xl font-bold text-[#f3f4f6] tracking-tight">{title}</h3>
+          <p className="text-xs text-[#9aa0ac] tabular-nums mt-0.5">{active + 1} / {images.length}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close gallery"
+          className="p-3 bg-white/[0.05] border border-white/12 text-[#f3f4f6] rounded-full hover:border-[#b6f23a]/60 hover:text-[#b6f23a] transition-colors cursor-pointer"
+        >
+          <X className="w-5 h-5" />
         </button>
       </div>
       
-      <div className="flex-grow flex flex-col md:flex-row gap-8 items-center justify-center min-h-0">
-        <div className="w-full md:w-3/4 h-full relative flex items-center justify-center">
+      <div className="flex-grow flex flex-col md:flex-row gap-6 items-center justify-center min-h-0">
+        <div className="w-full md:w-3/4 h-full relative flex items-center justify-center min-h-0">
           <AnimatePresence mode="wait">
             <motion.img 
               key={active}
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.05 }}
-              src={images[active]} 
-              className="max-w-full max-h-full w-auto h-auto object-contain rounded-3xl shadow-2xl"
+              exit={{ opacity: 0, scale: 1.03 }}
+              src={images[active]}
+              referrerPolicy="no-referrer"
+              alt={`${title} image ${active + 1}`}
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded-2xl border border-white/10 shadow-2xl"
             />
           </AnimatePresence>
           
-          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-4 pointer-events-none">
-            <button 
-              onClick={() => setActive(prev => (prev > 0 ? prev - 1 : images.length - 1))}
-              className="p-4 bg-black/50 text-white rounded-full backdrop-blur-md pointer-events-auto hover:bg-black/80 transition-all border border-white/10"
-            >
-              <ChevronRight className="w-6 h-6 rotate-180" />
-            </button>
-            <button 
-              onClick={() => setActive(prev => (prev < images.length - 1 ? prev + 1 : 0))}
-              className="p-4 bg-black/50 text-white rounded-full backdrop-blur-md pointer-events-auto hover:bg-black/80 transition-all border border-white/10"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
-          </div>
+          {images.length > 1 && (
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-3 pointer-events-none">
+              <button 
+                type="button"
+                aria-label="Previous image"
+                onClick={() => setActive(prev => (prev > 0 ? prev - 1 : images.length - 1))}
+                className="p-3.5 bg-[#0c0f18]/80 text-[#f3f4f6] rounded-full backdrop-blur-md pointer-events-auto hover:bg-[#b6f23a] hover:text-[#0a0c10] transition-colors border border-white/12 cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5 rotate-180" />
+              </button>
+              <button 
+                type="button"
+                aria-label="Next image"
+                onClick={() => setActive(prev => (prev < images.length - 1 ? prev + 1 : 0))}
+                className="p-3.5 bg-[#0c0f18]/80 text-[#f3f4f6] rounded-full backdrop-blur-md pointer-events-auto hover:bg-[#b6f23a] hover:text-[#0a0c10] transition-colors border border-white/12 cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
         
-        <div className="w-full md:w-1/4 h-full overflow-y-auto pr-4 scrollbar-hide flex flex-row md:flex-col gap-4">
+        <div className="w-full md:w-1/4 md:h-full overflow-x-auto md:overflow-y-auto md:pr-2 scrollbar-hide flex flex-row md:flex-col gap-3 shrink-0">
           {images.map((img, i) => (
             <button 
+              type="button"
               key={i} 
               onClick={() => setActive(i)}
-              className={`relative aspect-video rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${active === i ? 'border-indigo-500 scale-105' : 'border-transparent opacity-40 hover:opacity-100'}`}
+              className={`relative aspect-video w-28 md:w-full rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all cursor-pointer ${active === i ? 'border-[#b6f23a] opacity-100' : 'border-white/10 opacity-45 hover:opacity-100'}`}
             >
-              <img src={img} className="w-full h-full object-cover" alt="" />
+              <img src={img} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="" />
             </button>
           ))}
         </div>
@@ -253,13 +283,14 @@ export default function App() {
   const [loginStep, setLoginStep] = useState<'pin' | 'login'>('pin');
   const [logoClicks, setLogoClicks] = useState(0);
   const [lastClickTime, setLastClickTime] = useState(0);
-  const [activeTab, setActiveTab] = useState<'all' | 'graphic' | 'digital' | 'cpa' | 'web' | 'app' | 'other'>('all');
+  const [activeTab, setActiveTab] = useState<'graphic' | 'digital' | 'web' | 'app'>('graphic');
   const [viewingGallery, setViewingGallery] = useState<{ images: string[], title: string } | null>(null);
   const [selectedPost, setSelectedPost] = useState<{ type: 'project' | 'blog' | 'experience', id: string } | null>(null);
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeExpIdx, setActiveExpIdx] = useState(0);
 
   const handleCopy = (e: React.MouseEvent, text: string) => {
     e.preventDefault();
@@ -365,8 +396,8 @@ export default function App() {
   const defaults: SiteSettings = {
     name: 'Mehedi',
     surname: 'Hasan',
-    role: 'Full-Stack Developer | Digital Marketer | CPA Marketer | Creative Designer',
-    bio: 'Building robust web architectures and scaling businesses through creative design and strategic marketing.',
+    role: 'Full-Stack Developer | Social Media Marketer | Creative Designer',
+    bio: 'Building robust web architectures and scaling businesses through creative design and strategic social media marketing.',
     about: `With over a year of experience as a versatile Freelancer, I have successfully helped brands enhance their digital presence through data-driven Social Media Marketing and custom Graphic Design solutions. I specialize in building high-performance mobile applications using Java and XML, including the end-to-end development of the social connectivity app "AddaSangi". My expertise also includes full-stack mobile integration, where I have a proven track record of converting web-based platforms into functional Android applications. From managing complex hardware permissions to designing professional marketing mockups, I deliver comprehensive digital solutions that combine technical precision with creative flair.`,
     aboutImage: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhsH3QzxWYJ-ILrnEjlNRNRuiKnkL06aNaPkLjPOInRW1EKGt_3U6Ug8W9Cbmi7Tg9IA6fj47XHAVkjWFJJswRc1m2DhwwycS6f3ZK6-9YZylwfMDs8ea4uCJlDQ2iURDiOkumcsbxrKWOfpLpxdFay6t_yQ0GU38s3-GA4KBedaO3FKaDec_tHVxYvma30/s1332/Gemini_Generated_Image_cohv0rcohv0rcohv.png',
     contactImage: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhsH3QzxWYJ-ILrnEjlNRNRuiKnkL06aNaPkLjPOInRW1EKGt_3U6Ug8W9Cbmi7Tg9IA6fj47XHAVkjWFJJswRc1m2DhwwycS6f3ZK6-9YZylwfMDs8ea4uCJlDQ2iURDiOkumcsbxrKWOfpLpxdFay6t_yQ0GU38s3-GA4KBedaO3FKaDec_tHVxYvma30/s1332/Gemini_Generated_Image_cohv0rcohv0rcohv.png',
@@ -375,24 +406,44 @@ export default function App() {
     businessEmail: 'mehedihasanajmir2@gmail.com',
     whatsapp: '+8801946406095',
     linkedin: 'mehedi-hasan-781014234',
+    fiverr: '',
     points: [
-      '🚀 Building robust web architectures and scaling businesses with CPA & Digital Marketing.',
+      '🚀 Building robust web architectures and scaling businesses with Social Media Marketing.',
       '🎨 Crafting visual identities through Graphic Design.',
       '💻 Turning complex problems into elegant, market-ready digital solutions.'
     ],
     stats: { socialProjects: '50+', webApps: '25+', successRate: '100%' }
   };
 
+  const cleanLegacyLabels = (text: string) =>
+    text
+      .replace(/\bCPA\s*&\s*Digital Marketing\b/gi, 'Social Media Marketing')
+      .replace(/\bDigital\s*&\s*CPA Marketing\b/gi, 'Social Media Marketing')
+      .replace(/\bDigital Marketing\b/gi, 'Social Media Marketing')
+      .replace(/\bDigital Marketer\b/gi, 'Social Media Marketer')
+      .replace(/\s*\|\s*CPA Marketer\b/gi, '')
+      .replace(/\bCPA Marketer\s*\|\s*/gi, '')
+      .replace(/\bCPA Marketing\b/gi, '')
+      .replace(/\bCPA Marketer\b/gi, '')
+      .replace(/\bAndroid App Development\b/gi, '')
+      .replace(/\bWeb-to-App Conversion\b/gi, '')
+      .replace(/\bAds\s*&\s*Campaign Scaling\b/gi, '')
+      .replace(/\s*\|\s*\|\s*/g, ' | ')
+      .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+  const rawPoints = (settings?.points && settings.points.some(p => p.trim() !== '')) ? settings.points : defaults.points;
+
   const siteData: SiteSettings = settings ? {
     ...defaults,
     ...settings,
+    role: cleanLegacyLabels(settings.role || defaults.role),
     stats: { ...defaults.stats, ...settings.stats },
-    points: (settings.points && settings.points.some(p => p.trim() !== '')) ? settings.points : defaults.points
+    points: rawPoints?.map(cleanLegacyLabels)
   } : defaults;
 
-  const filteredProjects = activeTab === 'all' 
-    ? projects 
-    : projects.filter(p => p.type === activeTab);
+  const filteredProjects = projects.filter(p => p.type === activeTab);
 
   if (showAdmin && isAdminAuthenticated) {
     return (
@@ -407,77 +458,129 @@ export default function App() {
     );
   }
 
+  const getExperiencePriority = (exp: Experience) => {
+    const label = `${exp.role} ${exp.company}`.toLowerCase();
+    if (/graphic|grapich/.test(label)) return 0;
+    if (/social\s*media|digital\s*marketing/.test(label)) return 1;
+    return 2;
+  };
+
+  const orderedExperiences = [...experiences].sort(
+    (a, b) => getExperiencePriority(a) - getExperiencePriority(b)
+  );
+
+  const activeExperience = orderedExperiences[activeExpIdx] || orderedExperiences[0];
+  const waFloatNumber = (siteData.whatsapp || '+8801946406095').replace(/[^0-9]/g, '');
+
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-400 font-sans selection:bg-indigo-500/30 selection:text-white">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/5 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-neutral-900/10 blur-[120px] rounded-full" />
-      </div>
+    <div className="min-h-screen bg-[#07080d] text-[#f3f4f6] font-sans relative overflow-x-clip">
+      <AmbientBackdrop />
 
-      <nav className="fixed top-0 left-0 w-full z-50 bg-neutral-950/80 backdrop-blur-md border-b border-neutral-900">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center">
-            <Logo onClick={handleLogoClick} className="scale-75 origin-left" />
-          </div>
-          
-            {/* Desktop Nav */}
-          <div className="hidden md:flex gap-12 items-center">
-            <div className="flex gap-12 text-xs font-bold uppercase tracking-[0.2em] opacity-60">
-              <button onClick={() => setShowAboutModal(true)} className="hover:text-white hover:opacity-100 transition-all font-black">About</button>
-              {['Projects', 'Experience', 'Contact'].map((item) => (
-                <a key={item} href={`#${item.toLowerCase()}`} className="hover:text-white hover:opacity-100 transition-all font-black">{item}</a>
-              ))}
-            </div>
-          </div>
+      {/* Top Navigation Bar (Clean 3-Zone Contract) */}
+      <nav className="fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 lg:px-14 h-[72px] flex items-center justify-between gap-6 bg-gradient-to-b from-[#07080d]/92 via-[#07080d]/70 to-transparent backdrop-blur-md border-b border-white/[0.06]">
+        {/* Zone 1: Brand Wordmark (triple-click opens Admin PIN gate) */}
+        <button
+          type="button"
+          onClick={handleLogoClick}
+          className="font-display font-extrabold text-xl tracking-tight text-[#f3f4f6] whitespace-nowrap shrink-0 cursor-pointer select-none"
+          aria-label={`${siteData.name} ${siteData.surname}`}
+        >
+          {siteData.name}
+          {siteData.surname}
+          <span className="text-[#b6f23a]">.</span>
+        </button>
 
-          {/* Mobile Menu Toggle */}
-          <button 
+        {/* Zone 2: Concise single-line navigation links */}
+        <div className="hidden md:flex items-center gap-7 text-sm font-medium text-[#9aa0ac]">
+          {[
+            { label: 'About', href: '#about' },
+            { label: 'My work', href: '#projects' },
+            { label: 'Services', href: '#services' },
+            { label: 'Skills', href: '#skills' },
+            { label: 'Contact', href: '#contact' },
+          ].map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+
+        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowEmailModal(true)}
+            className="hidden sm:inline-flex items-center px-5 py-2 rounded-full bg-[#b6f23a] text-[#0a0c10] font-semibold text-sm hover:bg-[#c8fa58] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Work with me
+          </button>
+          <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-3 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-all flex items-center justify-center"
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden p-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-[#f3f4f6] hover:border-[#b6f23a]/60 transition-colors cursor-pointer"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
-        {/* Mobile Menu Overlay */}
+        {/* Mobile Menu Drawer */}
         <AnimatePresence>
           {isMobileMenuOpen && (
-            <motion.div 
-              initial={{ opacity: 0, y: -20 }}
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="absolute top-20 left-0 w-full bg-neutral-950 border-b border-neutral-900 p-8 md:hidden z-40"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="absolute top-[72px] left-0 right-0 bg-[#07080d]/96 backdrop-blur-xl border-b border-white/12 px-6 py-6 md:hidden z-40"
             >
-              <div className="flex flex-col gap-8">
-                {['About', 'Projects', 'Experience', 'Contact'].map((item) => (
-                  <a 
-                    key={item} 
-                    href={item === 'About' ? '#' : `#${item.toLowerCase()}`} 
-                    onClick={(e) => {
-                      if (item === 'About') {
-                        e.preventDefault();
-                        setShowAboutModal(true);
-                      }
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="text-2xl font-black uppercase tracking-tighter text-neutral-100 hover:text-indigo-500 transition-all flex items-center justify-between group"
+              <div className="flex flex-col gap-1">
+                {[
+                  { label: 'About', href: '#about' },
+                  { label: 'My work', href: '#projects' },
+                  { label: 'Services', href: '#services' },
+                  { label: 'Experience', href: '#experience' },
+                  { label: 'Skills', href: '#skills' },
+                  { label: 'Blogs & Photos', href: '#blogs' },
+                  { label: 'Contact', href: '#contact' },
+                ].map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="py-3 text-lg font-display font-bold text-[#f3f4f6] hover:text-[#b6f23a] border-b border-white/[0.06] flex items-center justify-between transition-colors"
                   >
-                    <span>{item}</span>
-                    <ChevronRight className="w-5 h-5 text-neutral-800 group-hover:text-indigo-500 transition-colors" />
+                    <span>{item.label}</span>
+                    <ChevronRight className="w-4 h-4 text-[#9aa0ac]" />
                   </a>
                 ))}
               </div>
-              
-              <div className="mt-12 pt-8 border-t border-neutral-900">
-                <button 
+
+              <div className="mt-6 flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAboutModal(true);
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full py-3 rounded-full border border-white/15 bg-white/[0.04] text-[#f3f4f6] font-semibold text-sm hover:border-[#b6f23a]/60 transition-colors cursor-pointer"
+                >
+                  Read full bio
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setShowEmailModal(true);
                     setIsMobileMenuOpen(false);
                   }}
-                  className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-2xl flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] transition-all"
+                  className="w-full py-3 rounded-full bg-[#b6f23a] text-[#0a0c10] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#c8fa58] transition-colors cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
-                  Send me a message
+                  Work with me
                 </button>
               </div>
             </motion.div>
@@ -485,503 +588,672 @@ export default function App() {
         </AnimatePresence>
       </nav>
 
-      <main className="relative z-10 max-w-7xl mx-auto px-8 pt-32 pb-24">
-        <section id="about" className="mb-32 grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="md:col-span-12 lg:col-span-7">
+      {/* Main Content */}
+      <main className="relative z-10">
+        {/* 1. 3D Perspective Tilted Hero with Orbiting Comet Rings & Grid Floor */}
+        <HeroSection
+          siteData={siteData}
+          onOpenContactModal={() => setShowEmailModal(true)}
+        />
 
-            <h1 className="text-[60px] sm:text-[100px] lg:text-[140px] leading-[0.8] font-black text-neutral-100 uppercase tracking-tighter mb-10">
-              {siteData.name} <br />
-              <span className="text-neutral-800">{siteData.surname}</span>
-            </h1>
+        {/* 2. Infinite Scrolling Services Ticker */}
+        <ServicesTicker />
 
-            {/* Desktop Role - Visible under name on LG screens */}
-            <h2 className="hidden lg:block text-xs uppercase tracking-[0.4em] font-black text-indigo-500 mb-12 border-l-2 border-indigo-500 pl-4">
-              {siteData.role}
-            </h2>
+        {/* 3. About Me with Orbiting Satellite Icons & Typed Role */}
+        <AboutSection
+          siteData={siteData}
+          onOpenAboutModal={() => setShowAboutModal(true)}
+          onOpenContactModal={() => setShowEmailModal(true)}
+        />
 
-            {/* Mobile View: Photo then Role */}
-            <div className="lg:hidden w-full">
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 }}
-                className="mb-8 relative aspect-[1332/710] bg-neutral-900 overflow-hidden border border-neutral-800 rounded-3xl"
-              >
-                <img src={siteData.profileImage} className="w-full h-full object-cover" />
-              </motion.div>
-              
-              <h2 className="text-xs uppercase tracking-[0.3em] font-black text-indigo-500 mb-12 border-l-2 border-indigo-500 pl-4 leading-relaxed">
-                {siteData.role}
-              </h2>
-            </div>
-
-            <div className="space-y-6 max-w-xl">
-              {siteData.points && siteData.points.map((point, index) => (
-                <motion.p 
-                  key={index}
-                  initial={{ opacity: 0, x: -100 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ 
-                    duration: 1, 
-                    delay: index * 0.4,
-                    type: "spring",
-                    stiffness: 50
-                  }}
-                  className="text-lg md:text-xl font-light text-neutral-400 leading-snug border-l border-neutral-900 pl-6 hover:border-indigo-500 transition-colors"
-                >
-                  {point}
-                </motion.p>
-              ))}
-            </div>
-          </motion.div>
-
-          <div className="md:col-span-12 lg:col-span-5 grid grid-cols-1 gap-12">
-            <div className="hidden lg:block relative aspect-[1332/710] bg-neutral-900 overflow-hidden border border-neutral-800 rounded-3xl">
-              <img src={siteData.profileImage} className="w-full h-full object-cover" />
-            </div>
-
-            <div className="flex flex-row flex-wrap gap-12 border-t border-neutral-900 pt-8">
-               <div>
-                <Counter value={siteData.stats.socialProjects} />
-                <div className="text-[10px] uppercase tracking-widest font-bold opacity-50">Social Projects</div>
-              </div>
-              <div>
-                <Counter value={siteData.stats.webApps} />
-                <div className="text-[10px] uppercase tracking-widest font-bold opacity-50">Web Apps</div>
-              </div>
-              <div>
-                <Counter value={siteData.stats.successRate} />
-                <div className="text-[10px] uppercase tracking-widest font-bold opacity-50">Success</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="projects" className="py-24 border-t border-neutral-900">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        {/* 4. My Work Gallery (Placed directly below About me) */}
+        <section id="projects" className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-14 py-20 lg:py-28">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div>
-              <h2 className="text-xs uppercase tracking-[0.4em] font-black text-neutral-600 mb-4">Portfolio</h2>
-              <h3 className="text-4xl font-black uppercase tracking-tighter text-neutral-100">Featured Work</h3>
+              <h2
+                className="font-display font-extrabold tracking-[-0.03em] leading-none text-[#f3f4f6]"
+                style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)' }}
+              >
+                My work
+              </h2>
+              <p className="text-[#9aa0ac] text-[15px] mt-4 max-w-[50ch] leading-relaxed">
+                Selected projects across design, marketing, web, and mobile apps. Click any card for full details.
+              </p>
             </div>
-            <div className="flex gap-2 md:gap-4 border-b border-neutral-900 pb-2 overflow-x-auto whitespace-nowrap scrollbar-hide">
-              {(['all', 'graphic', 'digital', 'cpa', 'web', 'app'] as const).map((tab) => (
-                <button 
-                  key={tab} 
-                  onClick={() => setActiveTab(tab)} 
-                  className={`text-[9px] md:text-[10px] uppercase tracking-widest font-black px-3 md:px-4 py-2 transition-all relative ${activeTab === tab ? 'text-indigo-500' : 'text-neutral-600 hover:text-neutral-300'}`}
+
+            <div className="flex items-center gap-1.5 p-1 rounded-full border border-white/12 bg-white/[0.03] overflow-x-auto scrollbar-hide max-w-full">
+              {(['graphic', 'digital', 'web', 'app'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    activeTab === tab
+                      ? 'bg-[#b6f23a] text-[#0a0c10]'
+                      : 'text-[#9aa0ac] hover:text-[#f3f4f6]'
+                  }`}
                 >
-                  {tab === 'all' && 'All'}
                   {tab === 'graphic' && 'Graphic Design'}
-                  {tab === 'digital' && 'Digital Marketing'}
-                  {tab === 'cpa' && 'CPA Marketing'}
+                  {tab === 'digital' && 'Social Media Marketing'}
                   {tab === 'web' && 'Web'}
                   {tab === 'app' && 'App'}
-                  {activeTab === tab && <motion.div layoutId="tab-underline" className="absolute bottom-[-9px] left-0 right-0 h-[2px] bg-indigo-500" />}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project, idx) => (
-                <motion.div layout key={project.id} initial={{ opacity: 0, y: 30 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                exit={{ opacity: 0, scale: 0.95 }} 
-                transition={{ duration: 0.5, delay: idx * 0.05 }} 
-                onClick={() => setSelectedPost({ type: 'project', id: project.id })}
-                className="group relative bg-neutral-900 border border-neutral-800 overflow-hidden hover:border-indigo-500/50 transition-all duration-500 cursor-pointer"
-              >
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <img src={project.image} className="w-full h-full object-cover group-hover:scale-110 transition-all duration-700" />
-                  </div>
-                  <div className="p-3">
-                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[7px] font-black uppercase tracking-[0.2em] text-neutral-600 group-hover:text-indigo-500 transition-colors uppercase">{project.type}</span>
-                      <div className="flex gap-2 text-neutral-600" onClick={(e) => e.stopPropagation()}>
-                        {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" title="GitHub Source"><Github className="w-3.5 h-3.5" /></a>}
-                        {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" title="Live Preview"><ExternalLink className="w-3.5 h-3.5" /></a>}
+          {filteredProjects.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <AnimatePresence mode="popLayout">
+                {filteredProjects.map((project, idx) => (
+                  <motion.article
+                    layout
+                    key={project.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
+                    onClick={() => setSelectedPost({ type: 'project', id: project.id })}
+                    className="work-card group overflow-hidden cursor-pointer flex flex-col"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden bg-[#0b0e16]">
+                      <MediaImage
+                        src={project.image}
+                        alt={project.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        fallbackLabel={project.title}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/25 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
+                      <div className="absolute top-3.5 right-3.5 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                        {project.github && (
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="GitHub source"
+                            className="p-2 rounded-full bg-[#07080d]/75 border border-white/15 text-[#f3f4f6] hover:border-[#b6f23a] hover:text-[#b6f23a] backdrop-blur-md transition-colors"
+                          >
+                            <Github className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                        {project.link && (
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Open live project"
+                            className="p-2 rounded-full bg-[#07080d]/75 border border-white/15 text-[#f3f4f6] hover:border-[#b6f23a] hover:text-[#b6f23a] backdrop-blur-md transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </div>
                     </div>
 
-                    {project.type === 'app' && project.appLogo ? (
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-neutral-800 bg-neutral-900 group-hover:border-indigo-500/30 transition-colors shrink-0">
-                          <img src={project.appLogo} className="w-full h-full object-cover" alt="App Logo" />
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-black uppercase tracking-tighter text-neutral-100 line-clamp-1">{project.title}</h3>
-                          <div className="flex items-center gap-1 text-[6px] font-black uppercase tracking-wider text-green-500">
-                            <Smartphone className="w-2 h-2" /> Stable
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <h3 className="text-sm font-black uppercase tracking-tighter text-neutral-100 mb-2 line-clamp-1">{project.title}</h3>
-                    )}
-
-                    {project.type === 'app' && project.downloadUrl && (
-                      <div className="mb-4" onClick={(e) => e.stopPropagation()}>
-                        <a 
-                          href={project.downloadUrl} 
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.2em] transition-all group/btn"
-                        >
-                          <Zap className="w-3.5 h-3.5" />
-                          Download
-                        </a>
-                      </div>
-                    )}
-
-                    {project.gallery && project.gallery.length > 0 && (
-                      <div className="flex gap-1.5 mb-4 overflow-x-auto pb-2 scrollbar-hide" onClick={(e) => e.stopPropagation()}>
-                        {project.gallery.slice(0, 3).map((img, i) => (
-                          <div key={i} onClick={() => setViewingGallery({ images: project.gallery!, title: project.title })} className="w-10 h-10 rounded-lg overflow-hidden border border-neutral-800 flex-shrink-0 cursor-zoom-in hover:border-indigo-500 transition-colors">
-                            <img src={img} className="w-full h-full object-cover opacity-80 hover:opacity-100 transition-all" />
-                          </div>
-                        ))}
-                        {project.gallery.length > 3 && (
-                          <div onClick={() => setViewingGallery({ images: project.gallery!, title: project.title })} className="w-10 h-10 rounded-lg bg-neutral-800 flex items-center justify-center text-[9px] font-black text-neutral-400 flex-shrink-0 cursor-zoom-in hover:bg-neutral-700 transition-colors">
-                            +{project.gallery.length - 3}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {(project.dateReceived || project.completionTime) && (
-                      <div className="flex flex-col gap-1.5 mt-auto border-t border-neutral-800 pt-3">
+                    <div className="p-5 flex flex-col flex-grow">
+                      <div className="flex items-center gap-2 text-xs text-[#9aa0ac] mb-2">
+                        <span className="capitalize text-[#b6f23a] font-medium">
+                          {project.type === 'graphic'
+                            ? 'Graphic Design'
+                            : project.type === 'digital'
+                            ? 'Social Media Marketing'
+                            : project.type === 'app'
+                            ? 'Android App'
+                            : project.type === 'web'
+                            ? 'Web Development'
+                            : 'Project'}
+                        </span>
                         {project.dateReceived && (
-                          <div className="flex justify-between items-center text-[8px] uppercase font-black tracking-widest text-neutral-600">
-                            <span>Started:</span>
-                            <span className="text-neutral-400">{project.dateReceived}</span>
-                          </div>
-                        )}
-                        {project.completionTime && (
-                          <div className="flex justify-between items-center text-[9px] uppercase font-black tracking-widest text-neutral-600">
-                            <span>Period:</span>
-                            <span className="text-neutral-400">{project.completionTime}</span>
-                          </div>
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{project.dateReceived}</span>
+                          </>
                         )}
                       </div>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </section>
 
-        <section id="experience" className="grid md:grid-cols-12 gap-24 py-24 border-t border-neutral-900">
-          <div className="md:col-span-4">
-            <h2 className="text-xs uppercase tracking-[0.4em] font-black text-neutral-600 mb-8">Bio</h2>
-            <p className="text-xl font-light text-neutral-400 leading-snug uppercase">{siteData.bio}</p>
-          </div>
-          <div className="md:col-span-8 flex flex-col gap-12">
-            <h2 className="text-xs uppercase tracking-[0.4em] font-black text-neutral-600">Experience</h2>
-            <div className="space-y-16">
-              {experiences.map((exp, idx) => (
-                <motion.div 
-                  key={exp.id} 
-                  initial={{ opacity: 0, x: 20 }} 
-                  whileInView={{ opacity: 1, x: 0 }} 
-                  viewport={{ once: true }} 
-                  onClick={() => setSelectedPost({ type: 'experience', id: exp.id })}
-                  className="group cursor-pointer"
-                >
-                  <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-4 mb-4 border-b border-neutral-900 pb-4 group-hover:border-indigo-500 transition-colors">
-                    <div className="flex items-center gap-4">
-                      <span className="text-xs text-neutral-700 font-bold">0{idx + 1}</span>
-                      <h3 className="text-2xl font-bold uppercase tracking-tight text-neutral-200">{exp.role}</h3>
+                      <div className="flex items-center gap-3 mb-2">
+                        {project.type === 'app' && project.appLogo && (
+                          <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-[#0b0e16] shrink-0">
+                            <MediaImage
+                              src={project.appLogo}
+                              alt={`${project.title} icon`}
+                              className="w-full h-full object-cover"
+                              fallbackIcon={Smartphone}
+                            />
+                          </div>
+                        )}
+                        <h3 className="font-display font-bold text-lg text-[#f3f4f6] group-hover:text-[#b6f23a] transition-colors truncate">
+                          {project.title}
+                        </h3>
+                      </div>
+
+                      {project.description && (
+                        <p className="text-sm text-[#9aa0ac] leading-relaxed line-clamp-2 mb-4">
+                          {project.description}
+                        </p>
+                      )}
+
+                      <div className="mt-auto pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
+                        {project.gallery && project.gallery.length > 0 ? (
+                          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                            {project.gallery.slice(0, 3).map((img, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => setViewingGallery({ images: project.gallery!, title: project.title })}
+                                className="w-8 h-8 rounded-lg overflow-hidden border border-white/15 hover:border-[#b6f23a] transition-colors cursor-pointer"
+                              >
+                                <MediaImage src={img} alt="" className="w-full h-full object-cover" />
+                              </button>
+                            ))}
+                            {project.gallery.length > 3 && (
+                              <span className="text-xs text-[#9aa0ac] pl-1 tabular-nums">
+                                +{project.gallery.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[#9aa0ac]">
+                            {project.completionTime || 'View details'}
+                          </span>
+                        )}
+
+                        {project.type === 'app' && project.downloadUrl ? (
+                          <a
+                            href={project.downloadUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#b6f23a] text-[#0a0c10] font-semibold text-xs hover:bg-[#c8fa58] transition-colors whitespace-nowrap shrink-0"
+                          >
+                            <Zap className="w-3.5 h-3.5" />
+                            Download
+                          </a>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#f3f4f6] group-hover:text-[#b6f23a] transition-colors">
+                            Details
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-widest text-neutral-700 italic">{exp.period}</span>
-                  </div>
-                  <div className="flex flex-col md:flex-row justify-between gap-4">
-                    <p className="text-sm font-bold uppercase tracking-widest text-indigo-500 opacity-80">{exp.company}</p>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.article>
+                ))}
+              </AnimatePresence>
             </div>
-          </div>
-        </section>
-
-        <section id="blogs" className="py-24 border-t border-neutral-900">
-          <div className="mb-16">
-            <h2 className="text-xs uppercase tracking-[0.4em] font-black text-neutral-600 mb-4">Gallery & Thoughts</h2>
-            <h3 className="text-4xl font-black uppercase tracking-tighter text-neutral-100">Blogs & Photos</h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {blogs.map((blog, idx) => (
-              <motion.div 
-                key={blog.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-                onClick={() => setSelectedPost({ type: 'blog', id: blog.id })}
-                className="group relative bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden hover:border-indigo-500/50 transition-all cursor-pointer flex flex-col"
-              >
-                <div className="w-full overflow-hidden">
-                  <img src={blog.image} alt={blog.title} className="w-full h-auto object-contain transition-all duration-700" />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent p-8 flex flex-col justify-end transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-[9px] font-black uppercase tracking-[0.3em] text-indigo-500">{blog.date}</span>
-                    {blog.gallery && blog.gallery.length > 0 && (
-                      <div className="flex items-center gap-1 bg-indigo-500/10 px-2 py-1 rounded text-[8px] font-black text-indigo-400 uppercase tracking-widest">
-                        <ImageIcon className="w-2 h-2" /> {blog.gallery.length + 1} Photos
-                      </div>
-                    )}
-                  </div>
-                  <h4 className="text-xl font-bold uppercase tracking-tight text-white mb-2">{blog.title}</h4>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-          {blogs.length === 0 && (
-            <div className="py-20 text-center border-2 border-dashed border-neutral-900 rounded-3xl">
-              <p className="text-neutral-600 italic">No blog posts yet.</p>
+          ) : (
+            <div className="py-16 text-center rounded-[24px] border border-dashed border-white/15 bg-white/[0.02]">
+              <p className="text-sm text-[#9aa0ac]">
+                {loading ? 'Loading projects...' : 'No projects added in this category yet.'}
+              </p>
             </div>
           )}
         </section>
 
-        <footer id="contact" className="mt-24 pt-24 border-t border-neutral-900">
-           <div className="flex flex-col md:flex-row items-end justify-between gap-12 mb-24">
-             <div className="max-w-2xl">
-               <h3 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-neutral-100 leading-[0.85]">
-                 Let's start <br />
-                 <span className="text-indigo-600">something</span>
-               </h3>
-             </div>
-             <button 
-               onClick={() => setShowEmailModal(true)}
-               className="text-2xl md:text-4xl font-black uppercase tracking-tighter text-neutral-100 hover:text-indigo-500 transition-colors border-b-4 border-neutral-100 hover:border-indigo-500 pb-2 cursor-pointer"
-             >
-               Send Mail
-             </button>
-           </div>
-           <div className="flex flex-col md:flex-row justify-between items-end pb-8 gap-8">
-              <div className="flex gap-16">
-                <div>
-                  <div className="text-[10px] uppercase opacity-40 tracking-widest font-black mb-2">Location</div>
-                  <div className="text-sm font-bold uppercase tracking-tight text-neutral-300">Narail, Khulna, Dhaka, Bangladesh</div>
-                </div>
+        {/* 5. Services Grid with Rotating Conic Lime Border */}
+        <ServicesSection whatsapp={siteData.whatsapp} fiverr={siteData.fiverr} />
+
+        {/* 6. Interactive Experience Showcase (Split Selector + Glass Preview) */}
+        <section id="experience" className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-14 py-20 lg:py-28">
+          <div className="mb-10">
+            <h2
+              className="font-display font-extrabold tracking-[-0.03em] leading-none text-[#f3f4f6]"
+              style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)' }}
+            >
+              Experience
+            </h2>
+            <p className="text-[#9aa0ac] text-[15px] mt-4 max-w-[52ch] leading-relaxed">
+              Select a role to explore key milestones and contributions.
+            </p>
+          </div>
+
+          {orderedExperiences.length > 0 ? (
+            <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-7 items-start">
+              <div className="grid gap-3">
+                {orderedExperiences.map((exp, idx) => {
+                  const isActive = idx === activeExpIdx;
+                  const strokes = ['#b6f23a', '#4f8cff', '#aa50ff'];
+                  const accent = strokes[idx % 3];
+                  return (
+                    <button
+                      key={exp.id}
+                      type="button"
+                      onClick={() => setActiveExpIdx(idx)}
+                      className={`relative text-left rounded-[18px] border p-4 pl-14 transition-all duration-200 cursor-pointer overflow-hidden ${
+                        isActive
+                          ? 'border-[#b6f23a]/60 bg-gradient-to-br from-white/[0.11] to-white/[0.03]'
+                          : 'border-white/12 bg-white/[0.03] hover:translate-x-1 hover:border-white/25'
+                      }`}
+                    >
+                      <span
+                        className="absolute left-4 top-4 font-display font-extrabold text-2xl leading-none tabular-nums"
+                        style={{ color: 'transparent', WebkitTextStroke: `1px ${accent}` }}
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div className="font-display font-bold text-[15px] text-[#f3f4f6] truncate">
+                        {exp.role}
+                      </div>
+                      <div className="text-xs text-[#9aa0ac] mt-0.5 truncate">
+                        {exp.company} · {exp.period}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-              <div className="text-right">
-                <div className="text-[10px] uppercase opacity-40 tracking-widest mb-2 italic">Handcrafted with precision</div>
-                <div className="text-sm font-black uppercase tracking-tighter text-neutral-100">© 2005 {siteData.name} {siteData.surname}</div>
+
+              {activeExperience && (
+                <motion.div
+                  key={activeExperience.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="relative rounded-[24px] border border-white/12 bg-white/[0.04] backdrop-blur-md p-7 sm:p-10 overflow-hidden"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="absolute -right-20 -top-20 w-72 h-72 rounded-full blur-[70px] opacity-25 pointer-events-none"
+                    style={{ background: 'radial-gradient(circle, #b6f23a, transparent 70%)' }}
+                  />
+                  <div className="relative z-10">
+                    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl border border-white/15 bg-[#0b0e16] flex items-center justify-center overflow-hidden shrink-0">
+                          {activeExperience.logo ? (
+                            <MediaImage
+                              src={activeExperience.logo}
+                              alt={activeExperience.company}
+                              className="w-full h-full object-cover p-1.5"
+                              fallbackIcon={Briefcase}
+                            />
+                          ) : (
+                            <Briefcase className="w-5 h-5 text-[#b6f23a]" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="text-xs font-medium text-[#b6f23a]">
+                            {activeExperience.company}
+                          </div>
+                          <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#f3f4f6] tracking-tight">
+                            {activeExperience.role}
+                          </h3>
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs text-[#9aa0ac] tabular-nums">
+                        {activeExperience.period}
+                      </span>
+                    </div>
+
+                    <p className="text-[15px] sm:text-base text-[#f3f4f6]/80 leading-relaxed whitespace-pre-wrap max-w-[68ch] mb-8">
+                      {activeExperience.description}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPost({ type: 'experience', id: activeExperience.id })}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#b6f23a] hover:text-[#d4ff73] transition-colors cursor-pointer"
+                    >
+                      Open full entry
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-[24px] border border-white/12 bg-white/[0.03] p-8 sm:p-10">
+              <p className="text-[#f3f4f6]/85 text-base leading-relaxed whitespace-pre-wrap max-w-[70ch]">
+                {siteData.about || defaults.about}
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* 7. Skills & Dual Marquee Tools */}
+        <SkillsSection />
+
+        {/* 8. How I Work 4-Step Process */}
+        <ProcessSection />
+
+        {/* 9. Blogs & Photos Gallery */}
+        <section id="blogs" className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-14 py-20 lg:py-24">
+          <div className="mb-12">
+            <h2
+              className="font-display font-extrabold tracking-[-0.03em] leading-none text-[#f3f4f6]"
+              style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)' }}
+            >
+              Blogs &amp; photos
+            </h2>
+            <p className="text-[#9aa0ac] text-[15px] mt-4 max-w-[52ch] leading-relaxed">
+              Recent updates, visual snapshots, and stories from my creative journey.
+            </p>
+          </div>
+
+          {blogs.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {blogs.map((blog, idx) => (
+                <motion.article
+                  key={blog.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.25) }}
+                  onClick={() => setSelectedPost({ type: 'blog', id: blog.id })}
+                  className="work-card group overflow-hidden cursor-pointer flex flex-col"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#0b0e16]">
+                    <MediaImage
+                      src={blog.image}
+                      alt={blog.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fallbackLabel={blog.title}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/30 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-5">
+                      <div className="flex items-center gap-2 text-xs text-[#9aa0ac] mb-1.5">
+                        <span className="text-[#b6f23a]">{blog.date}</span>
+                        {blog.gallery && blog.gallery.length > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{blog.gallery.length + 1} photos</span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="font-display font-bold text-lg text-[#f3f4f6] group-hover:text-[#b6f23a] transition-colors line-clamp-2">
+                        {blog.title}
+                      </h3>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          ) : (
+            <div className="py-16 text-center rounded-[24px] border border-dashed border-white/15 bg-white/[0.02]">
+              <p className="text-sm text-[#9aa0ac]">No blog posts published yet.</p>
+            </div>
+          )}
+        </section>
+
+        {/* 10. Open to Partnerships + 3D Knot + Stats */}
+        <PartnershipsSection
+          siteData={siteData}
+          onOpenContactModal={() => setShowEmailModal(true)}
+        />
+
+        {/* 11. Contact Form Section */}
+        <ContactSection
+          siteData={siteData}
+          copiedId={copiedId}
+          onCopy={handleCopy}
+          onOpenContactModal={() => setShowEmailModal(true)}
+        />
+
+        {/* Quiet Footer */}
+        <footer className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-14 py-12 mt-8 border-t border-white/10">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+            <div>
+              <div className="text-xs text-[#9aa0ac] mb-1">Location</div>
+              <div className="text-sm font-medium text-[#f3f4f6]">
+                Narail, Khulna, Dhaka, Bangladesh
               </div>
-           </div>
+            </div>
+            <div className="sm:text-right">
+              <div className="text-xs text-[#9aa0ac] mb-1">Handcrafted with precision</div>
+              <div className="text-sm font-display font-bold text-[#f3f4f6]">
+                © 2005 {siteData.name} {siteData.surname}
+              </div>
+            </div>
+          </div>
         </footer>
       </main>
 
+      {/* Floating WhatsApp Quick Action */}
+      <a
+        href={`https://wa.me/${waFloatNumber}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Message on WhatsApp"
+        title="Chat on WhatsApp"
+        className="fixed bottom-5 right-5 z-40 w-13 h-13 rounded-full bg-[#b6f23a] text-[#0a0c10] flex items-center justify-center shadow-[0_10px_30px_rgba(182,242,58,0.35)] hover:scale-105 hover:bg-[#c8fa58] transition-transform"
+      >
+        <MessageCircle className="w-6 h-6" />
+      </a>
+
+      {/* Contact Channels Modal */}
       <AnimatePresence>
         {showEmailModal && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[250] flex items-center justify-center p-4 md:p-8 overflow-hidden"
           >
-            <div 
-              className="absolute inset-0 bg-black/90 backdrop-blur-xl" 
+            <div
+              className="absolute inset-0 bg-[#07080d]/90 backdrop-blur-xl"
               onClick={() => setShowEmailModal(false)}
             />
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl max-h-[90vh] bg-neutral-900 border border-neutral-800 rounded-[40px] overflow-y-auto shadow-2xl custom-scrollbar"
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              className="relative w-full max-w-3xl max-h-[90vh] bg-[#0c0f18] border border-white/12 rounded-[32px] overflow-y-auto shadow-2xl custom-scrollbar"
             >
-              <button 
+              <button
+                type="button"
                 onClick={() => setShowEmailModal(false)}
-                className="absolute top-6 right-6 z-[60] p-4 rounded-2xl bg-neutral-800/80 backdrop-blur-md text-neutral-400 hover:text-white border border-neutral-700 hover:border-indigo-500/50 transition-all transition-all group"
+                aria-label="Close contact dialog"
+                className="absolute top-5 right-5 z-[60] p-3 rounded-full bg-white/[0.06] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] hover:border-[#b6f23a]/60 transition-colors cursor-pointer"
               >
-                <X className="w-6 h-6 group-hover:rotate-90 transition-transform duration-500" />
+                <X className="w-5 h-5" />
               </button>
 
-              <div className="p-8 md:p-12">
-                <div className="mb-10 flex justify-center">
-                  <div className="relative group">
-                    <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-neutral-800 shadow-2xl ring-4 ring-indigo-500/20">
-                      <img 
-                        src={siteData.contactImage || siteData.profileImage} 
-                        alt={siteData.name} 
-                        className="w-full h-full object-cover"
+              <div className="p-7 sm:p-11">
+                <div className="mb-8 flex justify-center">
+                  <div className="relative">
+                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-2 border-[#b6f23a]/60 shadow-[0_0_40px_rgba(182,242,58,0.18)] bg-[#0b0e16]">
+                      <MediaImage
+                        src={siteData.contactImage || siteData.profileImage}
+                        alt={siteData.name}
+                        className="w-full h-full object-cover object-top"
+                        fallbackLabel={siteData.name}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     </div>
-                    {/* Verified Badge */}
-                    <div className="absolute bottom-1 right-1 md:bottom-2 md:right-2 w-8 h-8 md:w-10 md:h-10 bg-blue-500 border-4 border-neutral-900 rounded-full flex items-center justify-center shadow-xl z-20">
-                      <Check className="w-4 h-4 md:w-5 h-5 text-white stroke-[4]" />
+                    <div
+                      title="Verified profile"
+                      className="absolute bottom-1 right-1 w-8 h-8 bg-[#4f8cff] border-4 border-[#0c0f18] rounded-full flex items-center justify-center shadow-lg"
+                    >
+                      <Check className="w-4 h-4 text-white stroke-[3.5]" />
                     </div>
-                  </div>
-                </div>
-                <div className="flex justify-between items-start mb-12 relative overflow-hidden">
-                  <div className="relative z-10">
-                    <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white leading-none">
-                      Get in <br />
-                      <span className="text-indigo-600">touch</span>
-                    </h2>
-                    <p className="mt-4 text-neutral-500 font-bold uppercase tracking-widest text-[10px]">Choose your preferred communication channel</p>
-                  </div>
-                  <div className="absolute -right-4 -top-8 opacity-5">
-                    <Mail className="w-48 h-48 text-indigo-500" />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="text-center mb-10">
+                  <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#f3f4f6] leading-tight">
+                    Get in <span className="text-[#b6f23a]">touch</span>
+                  </h2>
+                  <p className="mt-2 text-sm text-[#9aa0ac]">
+                    Choose your preferred communication channel
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Personal Email */}
-                  <motion.a 
-                    whileHover={{ scale: 1.02, y: -5 }}
-                    whileTap={{ scale: 0.98 }}
+                  <a
                     href={`mailto:${siteData.email}`}
-                    className="group relative flex flex-col p-8 rounded-3xl bg-neutral-950 border border-neutral-800 hover:border-indigo-500/50 transition-all overflow-hidden h-full"
+                    className="group flex flex-col p-6 rounded-2xl bg-white/[0.03] border border-white/12 hover:border-[#b6f23a]/60 transition-colors"
                   >
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                      <User className="w-24 h-24" />
-                    </div>
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-500 flex items-center justify-center text-white mb-6 shadow-lg shadow-indigo-500/20 relative">
-                      <User className="w-6 h-6" />
-                      <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-black border border-indigo-500 rounded-lg flex items-center justify-center">
-                        <Mail className="w-2.5 h-2.5 text-indigo-500" />
+                    <div className="w-11 h-11 rounded-xl bg-[#b6f23a] flex items-center justify-center text-[#0a0c10] mb-5 relative">
+                      <User className="w-5 h-5" />
+                      <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#0c0f18] border border-[#b6f23a] rounded-md flex items-center justify-center">
+                        <Mail className="w-2.5 h-2.5 text-[#b6f23a]" />
                       </div>
                     </div>
-                    <h3 className="text-sm font-black uppercase tracking-tight text-white mb-1">Personal Email</h3>
-                    <div className="flex items-center gap-2 mb-4 group/mail">
-                      <p className="text-[10px] text-indigo-400 font-bold tracking-tight lowercase truncate">{siteData.email}</p>
-                      <button 
+                    <h3 className="font-display font-bold text-base text-[#f3f4f6] mb-1">Personal Email</h3>
+                    <div className="flex items-center gap-2 mb-3">
+                      <p className="text-xs text-[#b6f23a] truncate">{siteData.email}</p>
+                      <button
+                        type="button"
                         onClick={(e) => handleCopy(e, siteData.email)}
-                        className="p-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-500 hover:text-white hover:border-indigo-500/50 transition-all shrink-0"
+                        aria-label="Copy personal email"
+                        className="p-1.5 rounded-lg bg-white/[0.05] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] shrink-0 cursor-pointer"
                       >
-                        {copiedId === siteData.email ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                        {copiedId === siteData.email ? <Check className="w-3 h-3 text-[#b6f23a]" /> : <Copy className="w-3 h-3" />}
                       </button>
                     </div>
-                    <p className="text-[8px] text-neutral-500 font-bold uppercase tracking-widest mb-4">Direct Communication</p>
-                    <div className="mt-auto flex items-center gap-2 text-indigo-500 group-hover:gap-4 transition-all">
-                      <span className="text-[10px] font-black uppercase tracking-widest">Connect Now</span>
-                      <ChevronRight className="w-4 h-4" />
+                    <div className="mt-auto text-xs text-[#9aa0ac] group-hover:text-[#b6f23a] inline-flex items-center gap-1 transition-colors">
+                      Direct communication
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </div>
-                  </motion.a>
+                  </a>
 
                   {/* Business Email */}
                   {siteData.businessEmail && (
-                    <motion.a 
-                      whileHover={{ scale: 1.02, y: -5 }}
-                      whileTap={{ scale: 0.98 }}
+                    <a
                       href={`mailto:${siteData.businessEmail}`}
-                      className="group relative flex flex-col p-8 rounded-3xl bg-neutral-950 border border-neutral-800 hover:border-indigo-500/50 transition-all overflow-hidden h-full"
+                      className="group flex flex-col p-6 rounded-2xl bg-white/[0.03] border border-white/12 hover:border-[#4f8cff]/60 transition-colors"
                     >
-                      <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                        <Briefcase className="w-24 h-24" />
-                      </div>
-                      <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white mb-6 shadow-lg shadow-blue-500/20 relative">
-                        <Briefcase className="w-6 h-4" />
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-black border border-blue-500 rounded-lg flex items-center justify-center">
-                          <Mail className="w-2.5 h-2.5 text-blue-500" />
+                      <div className="w-11 h-11 rounded-xl bg-[#4f8cff] flex items-center justify-center text-white mb-5 relative">
+                        <Briefcase className="w-5 h-5" />
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#0c0f18] border border-[#4f8cff] rounded-md flex items-center justify-center">
+                          <Mail className="w-2.5 h-2.5 text-[#4f8cff]" />
                         </div>
                       </div>
-                      <h3 className="text-sm font-black uppercase tracking-tight text-white mb-1">Business Email</h3>
-                      <div className="flex items-center gap-2 mb-4 group/mail">
-                        <p className="text-[10px] text-blue-400 font-bold tracking-tight lowercase truncate">{siteData.businessEmail}</p>
-                        <button 
+                      <h3 className="font-display font-bold text-base text-[#f3f4f6] mb-1">Business Email</h3>
+                      <div className="flex items-center gap-2 mb-3">
+                        <p className="text-xs text-[#4f8cff] truncate">{siteData.businessEmail}</p>
+                        <button
+                          type="button"
                           onClick={(e) => handleCopy(e, siteData.businessEmail!)}
-                          className="p-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-500 hover:text-white hover:border-blue-500/50 transition-all shrink-0"
+                          aria-label="Copy business email"
+                          className="p-1.5 rounded-lg bg-white/[0.05] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] shrink-0 cursor-pointer"
                         >
-                          {copiedId === siteData.businessEmail ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                          {copiedId === siteData.businessEmail ? <Check className="w-3 h-3 text-[#b6f23a]" /> : <Copy className="w-3 h-3" />}
                         </button>
                       </div>
-                      <p className="text-[8px] text-neutral-500 font-bold uppercase tracking-widest mb-4">Professional Inquiries</p>
-                      <div className="mt-auto flex items-center gap-2 text-blue-500 group-hover:gap-4 transition-all">
-                        <span className="text-[10px] font-black uppercase tracking-widest">Connect Now</span>
-                        <ChevronRight className="w-4 h-4" />
+                      <div className="mt-auto text-xs text-[#9aa0ac] group-hover:text-[#4f8cff] inline-flex items-center gap-1 transition-colors">
+                        Professional inquiries
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </div>
-                    </motion.a>
+                    </a>
                   )}
 
                   {/* WhatsApp */}
                   {siteData.whatsapp && (
-                    <motion.a 
-                      whileHover={{ scale: 1.02, y: -5 }}
-                      whileTap={{ scale: 0.98 }}
+                    <a
                       href={`https://wa.me/${siteData.whatsapp.replace(/\+/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative flex flex-col p-8 rounded-3xl bg-neutral-950 border border-neutral-800 hover:border-green-500/50 transition-all overflow-hidden h-full"
+                      className="group flex flex-col p-6 rounded-2xl bg-white/[0.03] border border-white/12 hover:border-[#b6f23a]/60 transition-colors"
                     >
-                      <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                        <MessageCircle className="w-24 h-24 text-green-500" />
-                      </div>
-                      <div className="w-12 h-12 rounded-2xl bg-green-500 flex items-center justify-center text-white mb-6 shadow-lg shadow-green-500/20 relative">
-                        <User className="w-6 h-6" />
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-black border border-green-500 rounded-lg flex items-center justify-center">
-                          <MessageCircle className="w-2.5 h-2.5 text-green-500" />
+                      <div className="w-11 h-11 rounded-xl bg-emerald-500 flex items-center justify-center text-white mb-5 relative">
+                        <User className="w-5 h-5" />
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#0c0f18] border border-emerald-400 rounded-md flex items-center justify-center">
+                          <MessageCircle className="w-2.5 h-2.5 text-emerald-400" />
                         </div>
                       </div>
-                      <h3 className="text-sm font-black uppercase tracking-tight text-white mb-1">WhatsApp</h3>
-                      <div className="flex items-center gap-2 mb-4 group/mail">
-                        <p className="text-[10px] text-green-400 font-bold tracking-tight truncate">{siteData.whatsapp}</p>
-                        <button 
+                      <h3 className="font-display font-bold text-base text-[#f3f4f6] mb-1">WhatsApp</h3>
+                      <div className="flex items-center gap-2 mb-3">
+                        <p className="text-xs text-emerald-400 truncate tabular-nums">{siteData.whatsapp}</p>
+                        <button
+                          type="button"
                           onClick={(e) => handleCopy(e, siteData.whatsapp!)}
-                          className="p-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-500 hover:text-white hover:border-green-500/50 transition-all shrink-0"
+                          aria-label="Copy WhatsApp number"
+                          className="p-1.5 rounded-lg bg-white/[0.05] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] shrink-0 cursor-pointer"
                         >
-                          {copiedId === siteData.whatsapp ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                          {copiedId === siteData.whatsapp ? <Check className="w-3 h-3 text-[#b6f23a]" /> : <Copy className="w-3 h-3" />}
                         </button>
                       </div>
-                      <p className="text-[8px] text-neutral-500 font-bold uppercase tracking-widest mb-4">Instant Chat</p>
-                      <div className="mt-auto flex items-center gap-2 text-green-500 group-hover:gap-4 transition-all">
-                        <span className="text-[10px] font-black uppercase tracking-widest">Message Me</span>
-                        <ChevronRight className="w-4 h-4" />
+                      <div className="mt-auto text-xs text-[#9aa0ac] group-hover:text-emerald-400 inline-flex items-center gap-1 transition-colors">
+                        Instant chat
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </div>
-                    </motion.a>
+                    </a>
                   )}
 
                   {/* LinkedIn */}
                   {siteData.linkedin && (
-                    <motion.a 
-                      whileHover={{ scale: 1.02, y: -5 }}
-                      whileTap={{ scale: 0.98 }}
+                    <a
                       href={siteData.linkedin.startsWith('http') ? siteData.linkedin : `https://www.linkedin.com/in/${siteData.linkedin}/`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative flex flex-col p-8 rounded-3xl bg-neutral-950 border border-neutral-800 hover:border-blue-400/50 transition-all overflow-hidden h-full"
+                      className="group flex flex-col p-6 rounded-2xl bg-white/[0.03] border border-white/12 hover:border-[#aa50ff]/60 transition-colors"
                     >
-                      <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                        <Linkedin className="w-24 h-24 text-blue-400" />
-                      </div>
-                      <div className="w-12 h-12 rounded-2xl bg-blue-800 flex items-center justify-center text-white mb-6 shadow-lg shadow-blue-900/20 relative">
-                        <Briefcase className="w-6 h-4" />
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-black border border-blue-400 rounded-lg flex items-center justify-center">
-                          <Linkedin className="w-2.5 h-2.5 text-blue-400" />
+                      <div className="w-11 h-11 rounded-xl bg-[#aa50ff] flex items-center justify-center text-white mb-5 relative">
+                        <Briefcase className="w-5 h-5" />
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#0c0f18] border border-[#aa50ff] rounded-md flex items-center justify-center">
+                          <Linkedin className="w-2.5 h-2.5 text-[#aa50ff]" />
                         </div>
                       </div>
-                      <h3 className="text-sm font-black uppercase tracking-tight text-white mb-1">LinkedIn</h3>
-                      <div className="flex items-center gap-2 mb-4 group/mail">
-                        <p className="text-[10px] text-blue-400 font-bold tracking-tight truncate">{siteData.linkedin}</p>
-                        <button 
-                          onClick={(e) => handleCopy(e, siteData.linkedin)}
-                          className="p-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-neutral-500 hover:text-white hover:border-blue-400/50 transition-all shrink-0"
+                      <h3 className="font-display font-bold text-base text-[#f3f4f6] mb-1">LinkedIn</h3>
+                      <div className="flex items-center gap-2 mb-3">
+                        <p className="text-xs text-[#c792ff] truncate">{siteData.linkedin}</p>
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopy(e, siteData.linkedin!)}
+                          aria-label="Copy LinkedIn handle"
+                          className="p-1.5 rounded-lg bg-white/[0.05] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] shrink-0 cursor-pointer"
                         >
-                          {copiedId === siteData.linkedin ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                          {copiedId === siteData.linkedin ? <Check className="w-3 h-3 text-[#b6f23a]" /> : <Copy className="w-3 h-3" />}
                         </button>
                       </div>
-                      <p className="text-[8px] text-neutral-500 font-bold uppercase tracking-widest mb-4">Professional Profile</p>
-                      <div className="mt-auto flex items-center gap-2 text-blue-400 group-hover:gap-4 transition-all">
-                        <span className="text-[10px] font-black uppercase tracking-widest">Connect Now</span>
-                        <ChevronRight className="w-4 h-4" />
+                      <div className="mt-auto text-xs text-[#9aa0ac] group-hover:text-[#c792ff] inline-flex items-center gap-1 transition-colors">
+                        Professional profile
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </div>
-                    </motion.a>
+                    </a>
                   )}
+
+                  {/* Fiverr */}
+                  {(() => {
+                    const rawFiverr = (siteData.fiverr || '').trim();
+                    const fiverrUrl = !rawFiverr
+                      ? 'https://www.fiverr.com/'
+                      : /^https?:\/\//i.test(rawFiverr)
+                      ? rawFiverr
+                      : `https://www.fiverr.com/${encodeURIComponent(rawFiverr.replace(/^@/, ''))}`;
+                    const fiverrLabel = rawFiverr || 'fiverr.com';
+                    return (
+                      <a
+                        href={fiverrUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex flex-col p-6 rounded-2xl bg-white/[0.03] border border-white/12 hover:border-[#1dbf73]/70 transition-colors sm:col-span-2"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className="w-11 h-11 rounded-xl bg-[#1dbf73] flex items-center justify-center text-[#0a0c10] font-display font-black text-lg tracking-tight shrink-0 relative">
+                              fi
+                            </div>
+                            <div className="min-w-0">
+                              <h3 className="font-display font-bold text-base text-[#f3f4f6] mb-0.5">Fiverr</h3>
+                              <div className="flex items-center gap-2">
+                                <p className="text-xs text-[#1dbf73] truncate">{fiverrLabel}</p>
+                                {rawFiverr && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => handleCopy(e, rawFiverr)}
+                                    aria-label="Copy Fiverr profile"
+                                    className="p-1.5 rounded-lg bg-white/[0.05] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] shrink-0 cursor-pointer"
+                                  >
+                                    {copiedId === rawFiverr ? <Check className="w-3 h-3 text-[#b6f23a]" /> : <Copy className="w-3 h-3" />}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-xs text-[#9aa0ac] group-hover:text-[#1dbf73] inline-flex items-center gap-1 transition-colors shrink-0 pt-2">
+                            Order on Fiverr
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </div>
+                        </div>
+                      </a>
+                    );
+                  })()}
                 </div>
 
-                <div className="mt-12 pt-8 border-t border-neutral-800 flex justify-center">
-                  <div className="flex items-center gap-3 text-neutral-600 text-[9px] font-black uppercase tracking-[0.3em]">
-                    <Mail className="w-3 h-3" />
-                    Response time: ~24 Hours
-                  </div>
+                <div className="mt-8 pt-6 border-t border-white/10 text-center text-xs text-[#9aa0ac]">
+                  Usually replies within 24 hours
                 </div>
               </div>
             </motion.div>
@@ -989,77 +1261,77 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* About Modal (Editable long-form bio from Admin Panel) */}
       <AnimatePresence>
         {showAboutModal && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[250] flex items-center justify-center p-4 md:p-8 overflow-hidden"
           >
-            <div 
-              className="absolute inset-0 bg-black/90 backdrop-blur-xl" 
+            <div
+              className="absolute inset-0 bg-[#07080d]/90 backdrop-blur-xl"
               onClick={() => setShowAboutModal(false)}
             />
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-2xl max-h-[90vh] bg-neutral-900 border border-neutral-800 rounded-[40px] overflow-y-auto shadow-2xl custom-scrollbar"
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              className="relative w-full max-w-2xl max-h-[90vh] bg-[#0c0f18] border border-white/12 rounded-[32px] overflow-y-auto shadow-2xl custom-scrollbar"
             >
-              <button 
+              <button
+                type="button"
                 onClick={() => setShowAboutModal(false)}
-                className="absolute top-6 right-6 z-[60] p-4 rounded-2xl bg-neutral-800/80 backdrop-blur-md text-neutral-400 hover:text-white border border-neutral-700 hover:border-indigo-500/50 transition-all group"
+                aria-label="Close about dialog"
+                className="absolute top-5 right-5 z-[60] p-3 rounded-full bg-white/[0.06] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] hover:border-[#b6f23a]/60 transition-colors cursor-pointer"
               >
-                <X className="w-6 h-6 group-hover:rotate-90 transition-transform duration-500" />
+                <X className="w-5 h-5" />
               </button>
 
-              <div className="p-8 md:p-12">
-                <div className="mb-10 flex justify-center">
-                  <div className="relative group">
-                    <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-neutral-800 shadow-2xl ring-4 ring-indigo-500/20">
-                      <img 
-                        src={siteData.aboutImage || siteData.profileImage} 
-                        alt={siteData.name} 
-                        className="w-full h-full object-cover"
+              <div className="p-7 sm:p-11">
+                <div className="mb-8 flex justify-center">
+                  <div className="relative">
+                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-2 border-[#b6f23a]/60 shadow-[0_0_40px_rgba(182,242,58,0.18)] bg-[#0b0e16]">
+                      <MediaImage
+                        src={siteData.aboutImage || siteData.profileImage}
+                        alt={siteData.name}
+                        className="w-full h-full object-cover object-top"
+                        fallbackLabel={siteData.name}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     </div>
-                    {/* Verified Badge */}
-                    <div className="absolute bottom-1 right-1 md:bottom-2 md:right-2 w-8 h-8 md:w-10 md:h-10 bg-blue-500 border-4 border-neutral-900 rounded-full flex items-center justify-center shadow-xl z-20">
-                      <Check className="w-4 h-4 md:w-5 h-5 text-white stroke-[4]" />
+                    <div
+                      title="Verified profile"
+                      className="absolute bottom-1 right-1 w-8 h-8 bg-[#4f8cff] border-4 border-[#0c0f18] rounded-full flex items-center justify-center shadow-lg"
+                    >
+                      <Check className="w-4 h-4 text-white stroke-[3.5]" />
                     </div>
                   </div>
                 </div>
 
-                <div className="text-center mb-12">
-                  <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white leading-none mb-4">
-                    About <span className="text-indigo-500">{siteData.name}</span>
+                <div className="text-center mb-8">
+                  <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#f3f4f6] leading-tight mb-2">
+                    About <span className="text-[#b6f23a]">{siteData.name}</span>
                   </h2>
-                  <div className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-neutral-600">
-                    <span className="w-8 h-px bg-neutral-800" />
-                    Creative Full-Stack Developer
-                    <span className="w-8 h-px bg-neutral-800" />
-                  </div>
+                  <p className="text-sm text-[#9aa0ac]">{siteData.role}</p>
                 </div>
 
-                <div className="prose prose-invert max-w-none">
-                  <p className="text-lg md:text-xl text-neutral-400 leading-relaxed font-light whitespace-pre-wrap">
-                    {siteData.about || defaults.about}
-                  </p>
-                </div>
+                <p className="text-[15px] sm:text-base text-[#f3f4f6]/85 leading-relaxed whitespace-pre-wrap">
+                  {siteData.about || defaults.about}
+                </p>
 
-                <div className="mt-12 pt-8 border-t border-neutral-800 flex justify-center">
-                  <button 
+                <div className="mt-10 pt-6 border-t border-white/10 flex justify-center">
+                  <button
+                    type="button"
                     onClick={() => {
                       setShowAboutModal(false);
                       setShowEmailModal(true);
                     }}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 px-8 rounded-2xl flex items-center gap-3 text-xs uppercase tracking-[0.2em] transition-all active:scale-95"
+                    className="px-7 py-3 rounded-full bg-[#b6f23a] text-[#0a0c10] font-semibold text-sm inline-flex items-center gap-2 hover:bg-[#c8fa58] transition-colors cursor-pointer"
                   >
                     <Mail className="w-4 h-4" />
-                    Let's Connect
+                    Let&apos;s connect
                   </button>
                 </div>
               </div>
@@ -1071,81 +1343,130 @@ export default function App() {
       <AnimatePresence>
         {selectedPost && selectedPostData && (
           <motion.div 
-            initial={{ opacity: 0, y: 100 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 100 }}
-            className="fixed inset-0 z-[150] bg-neutral-950 overflow-y-auto"
+            exit={{ opacity: 0, y: 40 }}
+            className="fixed inset-0 z-[150] bg-[#07080d] overflow-y-auto custom-scrollbar"
           >
-            <div className="max-w-7xl mx-auto px-8 pt-32 pb-24 relative">
-              <button 
-                onClick={() => setSelectedPost(null)}
-                className="fixed top-24 left-8 z-[160] flex items-center gap-2 bg-neutral-900/50 backdrop-blur-md border border-neutral-800 text-neutral-400 hover:text-white px-6 py-3 rounded-2xl transition-all font-black uppercase tracking-widest text-[10px]"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Feed
-              </button>
+            <div className="sticky top-0 z-[160] bg-[#07080d]/85 backdrop-blur-xl border-b border-white/10">
+              <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+                <button 
+                  type="button"
+                  onClick={() => setSelectedPost(null)}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#f3f4f6] hover:text-[#b6f23a] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to portfolio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPost(null)}
+                  aria-label="Close detail view"
+                  className="p-2 rounded-full bg-white/[0.05] border border-white/12 text-[#9aa0ac] hover:text-[#f3f4f6] hover:border-[#b6f23a]/60 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 <div className="lg:col-span-8">
                   {selectedPost.type !== 'experience' && (
                     <motion.div 
-                      initial={{ opacity: 0, scale: 0.95 }}
+                      initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="rounded-3xl overflow-hidden border border-neutral-900 mb-12 bg-neutral-900 flex justify-center items-center group max-w-xl"
+                      className="rounded-3xl overflow-hidden border border-white/12 mb-10 bg-[#0c0f18] flex justify-center items-center max-w-2xl"
                     >
-                      <img 
+                      <MediaImage 
                         src={selectedPost.type === 'project' ? (selectedPostData as Project).image : (selectedPostData as Blog).image} 
-                        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-105" 
-                        alt=""
+                        alt={selectedPostData.title}
+                        className="w-full h-auto max-h-[520px] object-contain" 
+                        fallbackLabel={selectedPostData.title}
                       />
                     </motion.div>
                   )}
 
-                  <h1 className="text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter text-white mb-8">
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#f3f4f6] leading-[1.08] mb-8">
                     {selectedPost.type === 'experience' ? (selectedPostData as Experience).role : selectedPostData.title}
                   </h1>
 
-                  <div className="flex flex-wrap gap-8 items-center mb-12 py-8 border-y border-neutral-900">
+                  <div className="flex flex-wrap gap-x-8 gap-y-4 items-center mb-10 py-6 border-y border-white/10">
                     <div>
-                      <div className="text-[10px] uppercase font-black tracking-widest text-neutral-600 mb-1">Type</div>
-                      <div className="text-sm font-bold uppercase tracking-tight text-indigo-500">
-                        {selectedPost.type === 'project' ? (selectedPostData as Project).type : selectedPost.type === 'blog' ? 'Blog Post' : 'Experience'}
+                      <div className="text-[11px] uppercase tracking-[0.14em] text-[#9aa0ac] mb-1">Category</div>
+                      <div className="text-sm font-semibold capitalize text-[#b6f23a]">
+                        {selectedPost.type === 'project'
+                          ? (selectedPostData as Project).type === 'graphic'
+                            ? 'Graphic Design'
+                            : (selectedPostData as Project).type === 'digital'
+                            ? 'Social Media Marketing'
+                            : (selectedPostData as Project).type === 'web'
+                            ? 'Web Development'
+                            : (selectedPostData as Project).type === 'app'
+                            ? 'Android App'
+                            : (selectedPostData as Project).type
+                          : selectedPost.type === 'blog'
+                          ? 'Blog Post'
+                          : 'Experience'}
                       </div>
                     </div>
                     {selectedPost.type === 'project' && (selectedPostData as Project).dateReceived && (
                       <div>
-                        <div className="text-[10px] uppercase font-black tracking-widest text-neutral-600 mb-1">Started</div>
-                        <div className="text-sm font-bold uppercase tracking-tight text-neutral-400">{(selectedPostData as Project).dateReceived}</div>
+                        <div className="text-[11px] uppercase tracking-[0.14em] text-[#9aa0ac] mb-1">Started</div>
+                        <div className="text-sm font-medium text-[#f3f4f6] tabular-nums">{(selectedPostData as Project).dateReceived}</div>
                       </div>
                     )}
                     {selectedPost.type === 'blog' && (selectedPostData as Blog).date && (
                       <div>
-                        <div className="text-[10px] uppercase font-black tracking-widest text-neutral-600 mb-1">Published</div>
-                        <div className="text-sm font-bold uppercase tracking-tight text-neutral-400">{(selectedPostData as Blog).date}</div>
+                        <div className="text-[11px] uppercase tracking-[0.14em] text-[#9aa0ac] mb-1">Published</div>
+                        <div className="text-sm font-medium text-[#f3f4f6] tabular-nums">{(selectedPostData as Blog).date}</div>
                       </div>
                     )}
                     {selectedPost.type === 'experience' && (selectedPostData as Experience).period && (
                       <div>
-                        <div className="text-[10px] uppercase font-black tracking-widest text-neutral-600 mb-1">Period</div>
-                        <div className="text-sm font-bold uppercase tracking-tight text-neutral-400">{(selectedPostData as Experience).period}</div>
+                        <div className="text-[11px] uppercase tracking-[0.14em] text-[#9aa0ac] mb-1">Period</div>
+                        <div className="text-sm font-medium text-[#f3f4f6] tabular-nums">{(selectedPostData as Experience).period}</div>
                       </div>
                     )}
                     {selectedPost.type === 'experience' && (selectedPostData as Experience).company && (
                       <div>
-                        <div className="text-[10px] uppercase font-black tracking-widest text-neutral-600 mb-1">Company</div>
-                        <div className="text-sm font-bold uppercase tracking-tight text-neutral-400">{(selectedPostData as Experience).company}</div>
+                        <div className="text-[11px] uppercase tracking-[0.14em] text-[#9aa0ac] mb-1">Company</div>
+                        <div className="text-sm font-medium text-[#f3f4f6]">{(selectedPostData as Experience).company}</div>
                       </div>
                     )}
-                    {selectedPost.type === 'project' && ((selectedPostData as Project).link || (selectedPostData as Project).github) && (
-                      <div className="flex items-center gap-4 ml-auto">
+                    {selectedPost.type === 'project' && ((selectedPostData as Project).link || (selectedPostData as Project).github || (selectedPostData as Project).downloadUrl) && (
+                      <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
                         {(selectedPostData as Project).github && (
-                          <a href={(selectedPostData as Project).github} target="_blank" rel="noopener noreferrer" className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 text-white hover:border-indigo-500 transition-all">
-                            <Github className="w-5 h-5" />
+                          <a
+                            href={(selectedPostData as Project).github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="View source on GitHub"
+                            className="p-3 rounded-full bg-white/[0.04] border border-white/12 text-[#f3f4f6] hover:border-[#b6f23a]/60 hover:text-[#b6f23a] transition-colors"
+                          >
+                            <Github className="w-4 h-4" />
+                          </a>
+                        )}
+                        {(selectedPostData as Project).downloadUrl && (
+                          <a
+                            href={(selectedPostData as Project).downloadUrl}
+                            download={(selectedPostData as Project).downloadFileName || true}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-5 py-2.5 rounded-full bg-white/[0.05] border border-white/12 text-[#f3f4f6] hover:border-[#b6f23a]/60 hover:text-[#b6f23a] transition-colors text-xs font-semibold"
+                          >
+                            Download
                           </a>
                         )}
                         {(selectedPostData as Project).link && (
-                          <a href={(selectedPostData as Project).link} target="_blank" rel="noopener noreferrer" className="p-4 rounded-2xl bg-indigo-600 text-white hover:bg-indigo-500 transition-all flex items-center gap-3 px-8 font-black uppercase tracking-[0.2em] text-[10px]">
-                            <ExternalLink className="w-4 h-4" /> Live Preview
+                          <a
+                            href={(selectedPostData as Project).link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-6 py-2.5 rounded-full bg-[#b6f23a] text-[#0a0c10] hover:bg-[#c8fa58] transition-colors inline-flex items-center gap-2 text-xs font-semibold"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Live Preview
                           </a>
                         )}
                       </div>
@@ -1153,25 +1474,25 @@ export default function App() {
                   </div>
 
                   {selectedPost.type !== 'experience' && selectedPostData.gallery && selectedPostData.gallery.length > 0 && (
-                    <div className="mb-24">
-                      <h2 className="text-xs uppercase tracking-[0.4em] font-black text-neutral-600 mb-12">Gallery</h2>
+                    <div className="mb-14">
+                      <h2 className="font-display text-lg font-bold text-[#f3f4f6] mb-5">Gallery</h2>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {selectedPostData.gallery.map((img, i) => (
-                          <motion.div 
+                          <button 
+                            type="button"
                             key={i} 
-                            whileHover={{ scale: 1.02 }}
                             onClick={() => setViewingGallery({ images: (selectedPostData as any).gallery!, title: (selectedPostData as any).title })}
-                            className="aspect-square rounded-3xl overflow-hidden border border-neutral-900 bg-neutral-900 cursor-zoom-in"
+                            className="aspect-square rounded-2xl overflow-hidden border border-white/12 bg-[#0c0f18] cursor-zoom-in hover:border-[#b6f23a]/60 transition-colors"
                           >
-                            <img src={img} className="w-full h-full object-cover transition-all" />
-                          </motion.div>
+                            <MediaImage src={img} alt="" className="w-full h-full object-cover" />
+                          </button>
                         ))}
                       </div>
                     </div>
                   )}
 
-                  <div className="prose prose-invert max-w-none mb-24">
-                    <p className="text-xl text-neutral-400 leading-relaxed uppercase whitespace-pre-wrap font-light">
+                  <div className="max-w-none mb-16">
+                    <p className="text-[15px] sm:text-base text-[#f3f4f6]/80 leading-relaxed whitespace-pre-wrap">
                       {selectedPost.type === 'project' 
                         ? (selectedPostData as Project).description 
                         : selectedPost.type === 'blog' 
@@ -1181,45 +1502,60 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 lg:sticky lg:top-32 self-start">
-                  <div className="p-8 rounded-[40px] border border-neutral-900 bg-neutral-950/50 backdrop-blur-md">
-                    <h2 className="text-xs uppercase tracking-[0.4em] font-black text-neutral-600 mb-8 underline decoration-indigo-500 underline-offset-8">More from Feed</h2>
-                    <div className="space-y-6">
+                <div className="lg:col-span-4 lg:sticky lg:top-24 self-start">
+                  <div className="p-6 sm:p-7 rounded-3xl border border-white/12 bg-[#0c0f18]/80 backdrop-blur-md">
+                    <h2 className="font-display text-base font-bold text-[#f3f4f6] mb-6 pb-3 border-b border-white/10">
+                      More from portfolio
+                    </h2>
+                    <div className="space-y-4">
                       {[...projects, ...blogs, ...experiences]
                         .filter(p => p.id !== selectedPost.id)
-                        .sort(() => Math.random() - 0.5)
                         .slice(0, 6)
                         .map((post) => (
-                          <motion.div 
+                          <button 
+                            type="button"
                             key={post.id}
                             onClick={() => setSelectedPost({ 
                               type: (post as Blog).content ? 'blog' : (post as Experience).company ? 'experience' : 'project', 
                               id: post.id 
                             })}
-                            className="flex gap-4 group cursor-pointer"
+                            className="w-full text-left flex gap-3.5 group cursor-pointer"
                           >
-                            <div className="w-20 h-20 rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 flex-shrink-0 flex items-center justify-center">
-                              {('image' in post) ? (
-                                <img src={(post as any).image} className="w-full h-full object-cover transition-all duration-500" />
+                            <div className="w-16 h-16 rounded-xl overflow-hidden bg-white/[0.03] border border-white/10 flex-shrink-0 flex items-center justify-center">
+                              {('image' in post && (post as any).image) ? (
+                                <MediaImage src={(post as any).image} alt="" className="w-full h-full object-cover" />
                               ) : (
-                                <Briefcase className="w-8 h-8 text-neutral-700 group-hover:text-indigo-500 transition-colors" />
+                                <Briefcase className="w-6 h-6 text-[#9aa0ac] group-hover:text-[#b6f23a] transition-colors" />
                               )}
                             </div>
-                            <div className="flex flex-col justify-center">
-                              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-neutral-700 mb-1 group-hover:text-indigo-500 transition-colors">
-                                {(post as Blog).content ? 'Blog' : (post as Experience).company ? 'Experience' : (post as Project).type}
+                            <div className="flex flex-col justify-center min-w-0">
+                              <span className="text-[11px] font-medium capitalize text-[#b6f23a]/80 mb-0.5">
+                                {(post as Blog).content
+                                  ? 'Blog'
+                                  : (post as Experience).company
+                                  ? 'Experience'
+                                  : (post as Project).type === 'graphic'
+                                  ? 'Graphic Design'
+                                  : (post as Project).type === 'digital'
+                                  ? 'Social Media Marketing'
+                                  : (post as Project).type === 'web'
+                                  ? 'Web'
+                                  : (post as Project).type === 'app'
+                                  ? 'App'
+                                  : (post as Project).type}
                               </span>
-                              <h4 className="text-sm font-bold uppercase tracking-tight text-neutral-400 group-hover:text-white transition-colors line-clamp-2">
+                              <h4 className="text-sm font-semibold text-[#f3f4f6] group-hover:text-[#b6f23a] transition-colors line-clamp-2">
                                 {(post as any).title || (post as any).role}
                               </h4>
                             </div>
-                          </motion.div>
+                          </button>
                         ))}
                     </div>
                     
                     <button 
+                      type="button"
                       onClick={() => setSelectedPost(null)}
-                      className="w-full mt-12 py-5 bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-2xl border border-neutral-800 font-black uppercase tracking-[0.2em] text-[10px] transition-all"
+                      className="w-full mt-8 py-3.5 bg-white/[0.04] hover:bg-[#b6f23a] text-[#f3f4f6] hover:text-[#0a0c10] rounded-full border border-white/12 font-semibold text-sm transition-colors cursor-pointer"
                     >
                       Back to Home
                     </button>
